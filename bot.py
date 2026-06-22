@@ -14,7 +14,7 @@ UK = pytz.timezone("Europe/London")
 intents = discord.Intents.default()
 intents.members = True
 
-bot = commands.Bot(command_prefix="1", intents=intents)
+bot = commands.Bot(command_prefix="/", intents=intents)
 
 # ---------------- CONFIG ---------------- #
 
