@@ -23,9 +23,9 @@ HABITS = {
     "bed": ("🛏️ Make your bed", 15),
     "outside": ("🏃 Went Outside", 20),
     "shower": ("🚿 Showered", 25),
-    "food": ("🍲 Made and ate food", 25)
+    "food": ("🍲 Made and ate food", 25),
     "laundry": ("🧺 Laundry", 25),
-    "clean": ("🧼 Clean your desk", 30 )
+    "clean": ("🧼 Clean your desk", 30 ),
     "goal": ("🎯 Completed Goal", 50)
 }
 
