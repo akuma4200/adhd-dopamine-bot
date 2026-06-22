@@ -7,7 +7,7 @@ import pytz
 
 import os
 TOKEN = os.getenv("DISCORD_TOKEN")
-CHANNEL_ID = 1234567890
+CHANNEL_ID = 1517600340013220065
 
 UK = pytz.timezone("Europe/London")
 
@@ -19,16 +19,18 @@ bot = commands.Bot(command_prefix="/", intents=intents)
 # ---------------- CONFIG ---------------- #
 
 HABITS = {
-    "water": ("💧 Drink Water", 10),
-    "shower": ("🚿 Showered", 15),
+    "water": ("💧 Drank Water", 10),
+    "bed": ("🛏️ Make your bed", 15),
     "outside": ("🏃 Went Outside", 20),
-    "email": ("📧 Sent Email", 25),
+    "shower": ("🚿 Showered", 25),
+    "food": ("🍲 Made and ate food", 25)
     "laundry": ("🧺 Laundry", 25),
+    "clean": ("🧼 Clean your desk", 30 )
     "goal": ("🎯 Completed Goal", 50)
 }
 
 SHOP = {
-    "dopamine_dealer": (1000, "⚡ Dopamine Dealer"),
+    "Professional Procrastinator": (1000, "⏱️ Professional Procrastinator"),
     "custom_role": (1500, "🎨 Custom Role"),
     "vc_rename": (800, "🎙️ VC Rename")
 }
