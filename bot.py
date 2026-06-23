@@ -6,7 +6,12 @@ import datetime
 import pytz
 
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
 TOKEN = os.getenv("DISCORD_TOKEN")
+
 CHANNEL_ID = 1517600340013220065
 
 UK = pytz.timezone("Europe/London")
@@ -165,11 +170,67 @@ class HabitView(discord.ui.View):
 
 async def post_daily():
     ch = bot.get_channel(CHANNEL_ID)
+
     if ch:
-        await ch.send(
-            "⚡ **Daily Dopamine Checklist**",
-            view=HabitView()
+        embed = discord.Embed(
+            title="⚡ Daily Dopamine Checklist",
+            description="Complete real-life tasks and earn Dopamine Points (DP). Each task can only be claimed once per day and resets at midnight.",
+            color=0x8A2BE2
         )
+
+        embed.add_field(
+            name="💧 Drink Water",
+            value="+10 DP\nStay hydrated. Your brain will thank you.",
+            inline=False
+        )
+
+        embed.add_field(
+            name="🚿 Showered",
+            value="+15 DP\nA quick win that helps you feel refreshed and ready.",
+            inline=False
+        )
+
+        embed.add_field(
+            name="🏃 Went Outside",
+            value="+20 DP\nFresh air, sunlight, and a break from the doom-scroll.",
+            inline=False
+        )
+
+        embed.add_field(
+            name="📧 Sent The Email",
+            value="+25 DP\nYou know the one you've been avoiding.",
+            inline=False
+        )
+
+        embed.add_field(
+            name="🧺 Did Laundry",
+            value="+25 DP\nFuture you appreciates this.",
+            inline=False
+        )
+
+        embed.add_field(
+            name="🎯 Completed Goal",
+            value="+50 DP\nFinished something important? Claim your reward.",
+            inline=False
+        )
+
+        embed.add_field(
+            name="🏆 Daily Maximum",
+            value="145 DP available every day.",
+            inline=False
+        )
+
+        embed.add_field(
+            name="🔥 Streak Bonus",
+            value="Complete at least one task daily to build your streak and earn bonus rewards.",
+            inline=False
+        )
+
+        embed.set_footer(
+            text="ADHD HQ • Resets at Midnight UK Time"
+        )
+
+        await ch.send(embed=embed, view=HabitView())
 
 
 # ---------------- STREAK LOOP ---------------- #
@@ -294,5 +355,5 @@ async def on_ready():
 
     print(f"Logged in as {bot.user}")
 
-
+TOKEN = os.getenv("DISCORD_TOKEN")
 bot.run(TOKEN)
