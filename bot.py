@@ -18,21 +18,25 @@ UK = pytz.timezone("Europe/London")
 
 intents = discord.Intents.default()
 intents.members = True
+intents.message_content = True
 
 bot = commands.Bot(command_prefix="/", intents=intents)
+
+xp_cooldowns = {}
 
 # ---------------- CONFIG ---------------- #
 
 HABITS = {
-    "water": ("💧 Drank Water", 10),
-    "bed": ("🛏️ Make your bed", 15),
+    "water": ("💧 Drink Water", 15),
+    "shower": ("🚿 Showered", 15),
     "outside": ("🏃 Went Outside", 20),
-    "shower": ("🚿 Showered", 25),
-    "food": ("🍲 Made and ate food", 25),
-    "laundry": ("🧺 Laundry", 25),
-    "clean": ("🧼 Clean your desk", 30 ),
-    "goal": ("🎯 Completed Goal", 50)
+    "laundry": ("🧺 Did Laundry", 25),
+    "clean_room": ("🧹 Cleaned Room", 25),
+    "check_in": ("✔️ Checked In", 10),
+    "eat_food": ("🍲 Ate Food", 25),
+    "brush_teeth": ("🦷 Brushed Teeth", 15)
 }
+
 
 SHOP = {
     "Professional Procrastinator": (1000, "⏱️ Professional Procrastinator"),
@@ -156,14 +160,20 @@ class HabitView(discord.ui.View):
     @discord.ui.button(label="🏃 Outside", style=discord.ButtonStyle.primary)
     async def outside(self, i, b): await self.handle(i, "outside")
 
-    @discord.ui.button(label="📧 Email", style=discord.ButtonStyle.primary)
-    async def email(self, i, b): await self.handle(i, "email")
-
     @discord.ui.button(label="🧺 Laundry", style=discord.ButtonStyle.primary)
     async def laundry(self, i, b): await self.handle(i, "laundry")
 
-    @discord.ui.button(label="🎯 Goal", style=discord.ButtonStyle.success)
-    async def goal(self, i, b): await self.handle(i, "goal")
+    @discord.ui.button(label="🧹 Clean Room", style=discord.ButtonStyle.primary)
+    async def clean_room(self, i, b): await self.handle(i, "clean_room")
+
+    @discord.ui.button(label="✔️ Check In", style=discord.ButtonStyle.secondary)
+    async def check_in(self, i, b): await self.handle(i, "check_in")
+
+    @discord.ui.button(label="🍲 Ate Food", style=discord.ButtonStyle.primary)
+    async def eat_food(self, i, b): await self.handle(i, "eat_food")
+
+    @discord.ui.button(label="🦷 Brushed Teeth", style=discord.ButtonStyle.primary)
+    async def brush_teeth(self, i, b): await self.handle(i, "brush_teeth")
 
 
 # ---------------- DAILY POST ---------------- #
@@ -178,59 +188,59 @@ async def post_daily():
             color=0x8A2BE2
         )
 
-        embed.add_field(
-            name="💧 Drink Water",
-            value="+10 DP\nStay hydrated. Your brain will thank you.",
-            inline=False
-        )
+    embed.add_field(
+        name="💧 Drink Water",
+        value="+15 DP\nStay hydrated. Your brain will thank you.",
+        inline=False
+    )
 
-        embed.add_field(
-            name="🚿 Showered",
-            value="+15 DP\nA quick win that helps you feel refreshed and ready.",
-            inline=False
-        )
+    embed.add_field(
+        name="🚿 Showered",
+        value="+15 DP\nA quick win that helps you feel refreshed and ready.",
+        inline=False
+    )
 
-        embed.add_field(
-            name="🏃 Went Outside",
-            value="+20 DP\nFresh air, sunlight, and a break from the doom-scroll.",
-            inline=False
-        )
+    embed.add_field(
+        name="🏃 Went Outside",
+        value="+20 DP\nFresh air, sunlight, and a break from the doom-scroll.",
+        inline=False
+    )
 
-        embed.add_field(
-            name="📧 Sent The Email",
-            value="+25 DP\nYou know the one you've been avoiding.",
-            inline=False
-        )
+    embed.add_field(
+        name="🧺 Did Laundry",
+        value="+25 DP\nFuture you appreciates this.",
+        inline=False
+    )
 
-        embed.add_field(
-            name="🧺 Did Laundry",
-            value="+25 DP\nFuture you appreciates this.",
-            inline=False
-        )
+    embed.add_field(
+        name="🧹 Cleaned Room",
+        value="+25 DP\nA cleaner space means less visual clutter and stress.",
+        inline=False
+    )
 
-        embed.add_field(
-            name="🎯 Completed Goal",
-            value="+50 DP\nFinished something important? Claim your reward.",
-            inline=False
-        )
+    embed.add_field(
+        name="✔️ Checked In",
+        value="+10 DP\nShowed up today. That counts.",
+        inline=False
+    )
 
-        embed.add_field(
-            name="🏆 Daily Maximum",
-            value="145 DP available every day.",
-            inline=False
-        )
+    embed.add_field(
+        name="🍲 Ate Food",
+        value="+25 DP\nFuel for the brain and body.",
+        inline=False
+    )
 
-        embed.add_field(
-            name="🔥 Streak Bonus",
-            value="Complete at least one task daily to build your streak and earn bonus rewards.",
-            inline=False
-        )
+    embed.add_field(
+         name="🦷 Brushed Teeth",
+         value="+15 DP\nSmall task, big win.",
+         inline=False
+)
 
-        embed.set_footer(
-            text="ADHD HQ • Resets at Midnight UK Time"
-        )
+    embed.set_footer(
+        text="ADHD HQ • Resets at Midnight UK Time"
+    )
 
-        await ch.send(embed=embed, view=HabitView())
+    await ch.send(embed=embed, view=HabitView())
 
 
 # ---------------- STREAK LOOP ---------------- #
@@ -339,6 +349,26 @@ async def buy(interaction: discord.Interaction, item: str):
 
     await interaction.response.send_message(f"✅ Bought {role_name}")
 
+@bot.event
+async def on_message(message):
+
+    if message.author.bot:
+        return
+
+    uid = message.author.id
+
+    now = datetime.datetime.now().timestamp()
+
+    if uid in xp_cooldowns:
+
+        if now - xp_cooldowns[uid] < 60:
+            return
+
+    xp_cooldowns[uid] = now
+
+    await add_dp(uid, 5)
+
+    await bot.process_commands(message)
 
 # ---------------- STARTUP ---------------- #
 
