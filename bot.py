@@ -27,14 +27,14 @@ xp_cooldowns = {}
 # ---------------- CONFIG ---------------- #
 
 HABITS = {
-    "water": ("💧 Drink Water", 15),
+    "check_in": ("✔️ Checked In", 10),
+    "brush_teeth": ("🦷 Brushed Teeth", 15),
+    "water": ("💧 Drank Water", 15),
     "shower": ("🚿 Showered", 15),
     "outside": ("🏃 Went Outside", 20),
     "laundry": ("🧺 Did Laundry", 25),
     "clean_room": ("🧹 Cleaned Room", 25),
-    "check_in": ("✔️ Checked In", 10),
     "eat_food": ("🍲 Ate Food", 25),
-    "brush_teeth": ("🦷 Brushed Teeth", 15)
 }
 
 
@@ -151,6 +151,12 @@ class HabitView(discord.ui.View):
             ephemeral=True
         )
 
+    @discord.ui.button(label="✔️ Check In", style=discord.ButtonStyle.secondary)
+    async def check_in(self, i, b): await self.handle(i, "check-in")
+
+    @discord.ui.button(label="🦷 Brushed Teeth", style=discord.ButtonStyle.primary)
+    async def brush_teeth(self, i, b): await self.handle(i, "teeth")
+
     @discord.ui.button(label="💧 Water", style=discord.ButtonStyle.primary)
     async def water(self, i, b): await self.handle(i, "water")
 
@@ -164,16 +170,11 @@ class HabitView(discord.ui.View):
     async def laundry(self, i, b): await self.handle(i, "laundry")
 
     @discord.ui.button(label="🧹 Clean Room", style=discord.ButtonStyle.primary)
-    async def clean_room(self, i, b): await self.handle(i, "clean_room")
-
-    @discord.ui.button(label="✔️ Check In", style=discord.ButtonStyle.secondary)
-    async def check_in(self, i, b): await self.handle(i, "check_in")
+    async def clean_room(self, i, b): await self.handle(i, "room")
 
     @discord.ui.button(label="🍲 Ate Food", style=discord.ButtonStyle.primary)
-    async def eat_food(self, i, b): await self.handle(i, "eat_food")
+    async def eat_food(self, i, b): await self.handle(i, "food")
 
-    @discord.ui.button(label="🦷 Brushed Teeth", style=discord.ButtonStyle.primary)
-    async def brush_teeth(self, i, b): await self.handle(i, "brush_teeth")
 
 
 # ---------------- DAILY POST ---------------- #
@@ -187,6 +188,18 @@ async def post_daily():
             description="Complete real-life tasks and earn Dopamine Points (DP). Each task can only be claimed once per day and resets at midnight.",
             color=0x8A2BE2
         )
+
+    embed.add_field(
+        name="✔️ Checked In",
+        value="+10 DP\nShowed up today. That counts.",
+        inline=False
+    )
+
+    embed.add_field(
+         name="🦷 Brushed Teeth",
+         value="+15 DP\nSmall task, big win.",
+         inline=False
+    )
 
     embed.add_field(
         name="💧 Drink Water",
@@ -219,22 +232,10 @@ async def post_daily():
     )
 
     embed.add_field(
-        name="✔️ Checked In",
-        value="+10 DP\nShowed up today. That counts.",
-        inline=False
-    )
-
-    embed.add_field(
         name="🍲 Ate Food",
         value="+25 DP\nFuel for the brain and body.",
         inline=False
     )
-
-    embed.add_field(
-         name="🦷 Brushed Teeth",
-         value="+15 DP\nSmall task, big win.",
-         inline=False
-)
 
     embed.set_footer(
         text="ADHD HQ • Resets at Midnight UK Time"
